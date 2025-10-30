@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的情侣空间</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav>
+        <div class="container">
+            <h1>我们的小世界</h1>
+            <div class="menu">
+                <a href="#countdown"><i class="fa fa-clock-o"></i> 纪念日</a>
+                <a href="#photos"><i class="fa fa-picture-o"></i> 照片墙</a>
+                <a href="#messages"><i class="fa fa-envelope"></i> 悄悄话</a>
+                <a href="#wish-list"><i class="fa fa-list"></i> 爱情清单</a>
+                <a href="#questions"><i class="fa fa-question-circle"></i> 情侣问答</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页横幅 -->
+    <header class="banner">
+        <div class="container">
+            <h2>我们的爱情故事</h2>
+            <p>从遇见你的那一刻起，每一天都充满了意义</p>
+        </div>
+    </header>
+
+    <!-- 倒计时区域 -->
+    <section id="countdown" class="section">
+        <div class="container">
+            <h3>重要的日子</h3>
+            <div class="countdown-cards">
+                <div class="card">
+                    <i class="fa fa-heart"></i>
+                    <h4>我们在一起</h4>
+                    <p class="num">{{ love_days }}</p>
+                    <p>天</p>
+                </div>
+                <div class="card">
+                    <i class="fa fa-gift"></i>
+                    <h4>下一个纪念日</h4>
+                    <p class="num">{{ anniversary_days }}</p>
+                    <p>天</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 照片墙区域 -->
+    <section id="photos" class="section">
+        <div class="container">
+            <h3>美好回忆</h3>
+            <button id="add-photo-btn" class="btn"><i class="fa fa-plus"></i> 添加照片</button>
+            
+            <div class="photo-grid">
+                {% for photo in photos %}
+                <div class="photo-card">
+                    <img src="{{ url_for('static', filename=photo.url) }}" alt="{{ photo.title }}">
+                    <div class="photo-info">
+                        <h4>{{ photo.title }}</h4>
+                        <p>{{ photo.date.strftime('%Y年%m月%d日') }} · {{ photo.location }}</p>
+                        <button class="delete-photo-btn btn cancel" 
+                                data-photo-id="{{ photo.id }}"
+                                style="margin-top: 8px; padding: 5px 10px; font-size: 0.8rem;">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <p class="empty">还没有照片，上传第一张回忆吧~</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 悄悄话区域 -->
+    <section id="messages" class="section">
+        <div class="container">
+            <h3>悄悄话</h3>
+            <div class="message-box">
+                <textarea id="message-input" placeholder="写下想对TA说的话..."></textarea>
+                <button id="send-message-btn" class="btn">发送</button>
+            </div>
+            
+            <div class="messages-list">
+                {% for msg in messages %}
+                <div class="message-item">
+                    <p>{{ msg.content }}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                        <span class="time">{{ msg.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <button class="delete-message-btn btn cancel" 
+                                data-msg-id="{{ msg.id }}"
+                                style="padding: 3px 8px; font-size: 0.8rem;">
+                            <i class="fa fa-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <p class="empty">还没有悄悄话，来打破沉默吧~</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 爱情清单区域 -->
+    <section id="wish-list" class="section">
+        <div class="container">
+            <h3>我们的爱情清单</h3>
+            <div class="wish-add" style="display: flex; gap: 10px; max-width: 600px; margin: 0 auto 30px;">
+                <input type="text" id="wish-input" placeholder="添加想一起做的事（例如：一起看日出）..." 
+                       style="flex:1; padding:12px; border-radius:8px; border:1px solid #ddd; font-size:1rem;">
+                <button id="add-wish-btn" class="btn">添加</button>
+            </div>
+            
+            <div class="wish-list-container" style="max-width: 600px; margin:0 auto;">
+                {% for wish in wishes %}
+                <div class="wish-item" style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:white; border-radius:10px; margin-bottom:12px; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                    <div>
+                        <span {% if wish.is_done %}style="text-decoration:line-through; color:#999;"{% endif %}>
+                            {{ wish.content }}
+                        </span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <!-- 修正后的代码 -->
+                        <button class="toggle-wish-btn btn {% if wish.is_done %}cancel{% endif %}" 
+                                style="padding:6px 12px; font-size:0.85rem;" 
+                                data-wish-id="{{ wish.id }}">
+                            {% if wish.is_done %}未完成{% else %}已完成{% endif %}
+                        </button>
+                        <button class="delete-wish-btn btn cancel" 
+                                style="padding:6px 12px; font-size:0.85rem;" 
+                                data-wish-id="{{ wish.id }}">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <p class="empty">还没有清单，添加第一件想一起做的事吧~</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 情侣问答区域 -->
+    <section id="questions" class="section">
+        <div class="container">
+            <h3>情侣问答</h3>
+            <button id="get-question-btn" class="btn" style="margin:0 auto 30px; display:block;">
+                <i class="fa fa-question-circle"></i> 获取新问题
+            </button>
+            
+            <div class="question-input-container" style="max-width: 600px; margin:0 auto 40px; background:white; padding:20px; border-radius:10px; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                <div id="current-question" style="margin-bottom:20px; color:#9D4EDD; font-size:1.1rem; font-weight:bold;">
+                    点击上方按钮获取一个随机问题吧~
+                </div>
+                
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; margin-bottom:5px; color:#666;">我的答案：</label>
+                    <textarea id="my-answer" placeholder="写下你的答案..." 
+                              style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; resize:none; min-height:80px;"></textarea>
+                </div>
+                
+                <div style="margin-bottom:15px;">
+                    <label style="display:block; margin-bottom:5px; color:#666;">TA的答案：</label>
+                    <textarea id="partner-answer" placeholder="写下TA的答案..." 
+                              style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; resize:none; min-height:80px;"></textarea>
+                </div>
+                
+                <button id="save-answer-btn" class="btn" style="width:100%;">保存答案</button>
+            </div>
+            
+            <div class="questions-history" style="max-width: 600px; margin:0 auto;">
+                <h4 style="text-align:center; margin-bottom:20px; color:#666;">历史问答记录</h4>
+                {% for q in questions %}
+                <div class="question-item" style="background:white; padding:15px; border-radius:10px; margin-bottom:15px; box-shadow:0 3px 10px rgba(0,0,0,0.05);">
+                    <div style="margin-bottom:10px; font-weight:bold; color:#333;">{{ q.question }}</div>
+                    
+                    <div style="margin-bottom:8px;">
+                        <span style="display:inline-block; width:60px; color:#9D4EDD;">我的答案：</span>
+                        <span>{{ q.my_answer or '未回答' }}</span>
+                    </div>
+                    
+                    <div style="margin-bottom:10px;">
+                        <span style="display:inline-block; width:60px; color:#FF85A2;">TA的答案：</span>
+                        <span>{{ q.partner_answer or '未回答' }}</span>
+                    </div>
+                    
+                    <button class="delete-question-btn btn cancel" 
+                            style="padding:3px 8px; font-size:0.8rem;" 
+                            data-q-id="{{ q.id }}">
+                        <i class="fa fa-trash"></i> 删除记录
+                    </button>
+                </div>
+                {% else %}
+                <p class="empty">还没有问答记录，快去创建第一个吧~</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- 上传照片弹窗 -->
+    <div id="photo-modal" class="modal">
+        <div class="modal-content">
+            <h3>添加新照片</h3>
+            <form id="photo-form">
+                <input type="text" name="title" placeholder="照片标题（例如：第一次约会）" required>
+                <input type="date" name="date" required>
+                <input type="text" name="location" placeholder="地点（例如：中央公园）">
+                <input type="file" name="photo" accept="image/*" required>
+                <div class="modal-btns">
+                    <button type="submit" class="btn">确认上传</button>
+                    <button type="button" id="close-modal" class="btn cancel">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
